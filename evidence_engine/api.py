@@ -169,6 +169,7 @@ def to_api_response(result: MatchResult, include_spans: bool = True) -> dict:
              "type": rec.type.value,
              "priority": rec.priority,
              "supporting_span_ids": rec.supporting_span_ids,
+             "suggested_text": rec.suggested_text if include_spans else None,
              "requires_truth_confirmation": rec.requires_truth_confirmation,
              "reason": rec.reason,
              "recommendation": rec.recommendation}

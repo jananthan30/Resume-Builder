@@ -246,6 +246,7 @@ class RewriteRecommendation(BaseModel):
     requirement_id: str
     type: RewriteType
     priority: str  # HIGH | MEDIUM | LOW
+    suggested_text: Optional[str] = None
     supporting_span_ids: list[str] = Field(default_factory=list)
     reason: str
     recommendation: str

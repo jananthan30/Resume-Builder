@@ -48,7 +48,6 @@ from evidence_engine.scoring.eligibility import apply_hard_constraints
 from evidence_engine.scoring.experience import calculate_durations
 from evidence_engine.scoring.requirement import (
     calculate_requirement_score,
-    calculate_span_evidence_score,
     contributing_evidence,
     derive_status,
 )
@@ -241,7 +240,6 @@ def match_texts(
     spans_by_id = {s.evidence_span_id: s for s in resume.evidence_spans}
     matches: dict[str, RequirementMatch] = {}
     all_judgments = []
-    weak_evidence: dict[str, list[str]] = {}
 
     try:
         for req in requirements:
@@ -262,17 +260,7 @@ def match_texts(
             # Cite exactly the spans that produced the score, not every span
             # that scored above zero.
             contributing = contributing_evidence(judgments, policy, spans_by_id)
-            scored = [(j, calculate_span_evidence_score(j, policy))
-                      for j in judgments]
             best = contributing[0][0] if contributing else None
-
-            weak_threshold = policy.status_thresholds["weak"]
-            weak_evidence[req.requirement_id] = [
-                j.evidence_span_id for j, s in scored
-                if s is not None and 0 < s <= weak_threshold
-                and spans_by_id.get(j.evidence_span_id) is not None
-            ][:3]
-
             status = derive_status(score, [j.relationship for j in judgments], policy)
 
             # Contradictory evidence scores zero, so it never appears in the
@@ -325,7 +313,7 @@ def match_texts(
                                      EvidenceStatus.CONTRADICTORY_EVIDENCE})
 
     recommendations = generate_recommendations(
-        requirements, matches, spans_by_id, weak_evidence)
+        requirements, matches, spans_by_id)
 
     result = MatchResult(
         match_id=match_id_for(fingerprint), status="OK",

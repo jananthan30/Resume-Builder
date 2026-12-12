@@ -142,6 +142,7 @@ tests/*
 !tests/test_host_anthropic_runtime.py
 !tests/test_policy_routing.py
 !tests/test_shortlist.py
+!tests/test_optimization.py
 !tests/fixtures/
 tests/fixtures/*
 !tests/fixtures/resume_integrity/

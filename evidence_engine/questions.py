@@ -209,6 +209,7 @@ def apply_answers(
         if answer is None:
             updated.append(rec)
             continue
+        rec = rec.model_copy(update={"suggested_text": None})
         name = requirements[rec.requirement_id].normalized_text \
             if rec.requirement_id in requirements else rec.requirement_id
 

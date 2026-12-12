@@ -47,6 +47,7 @@ OUTPUT
 "temporal_relevance": 1.0, "suggested_strength": 0.96, "confidence": 0.99,
 "quoted_text": "exact substring of the cited span or null",
 "reason": "..."}]}
+Copy the exact requirement_id from the REQUIREMENT header for each judgment.
 Judge EVERY supplied span. A span that does not demonstrate the requirement
 gets relationship NONE and status NO_EVIDENCE_FOUND.
 """

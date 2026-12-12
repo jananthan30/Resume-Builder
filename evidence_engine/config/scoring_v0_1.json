@@ -1,7 +1,7 @@
 {
   "version": "evidence-match-v0.1.0",
   "parser_version": "resume-parser-v0.1.0",
-  "prompt_version": "prompts-v0.1.0",
+  "prompt_version": "prompts-v0.2.0",
   "importance_weights": {"MUST_HAVE": 4.0, "CORE": 2.5, "PREFERRED": 1.0, "OPTIONAL": 0.25},
   "relationship_values": {
     "EXACT_EXPLICIT": 1.00, "EQUIVALENT_SYNONYM": 0.95,
