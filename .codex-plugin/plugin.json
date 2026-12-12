@@ -32,7 +32,7 @@
       ],
       "cwd": ".",
       "env": {
-        "SCORER_CLOUD_URL": "https://resume-scorer.fly.dev"
+        "RESUMEHQ_MODE": "local-only"
       },
       "startup_timeout_sec": 20,
       "tool_timeout_sec": 120

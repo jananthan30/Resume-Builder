@@ -26,6 +26,8 @@ import os
 import sys
 import time
 
+from data_routing import hosted
+
 # Load .env file from project root (simple loader, no python-dotenv required)
 _env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
 if os.path.isfile(_env_path):
@@ -1088,6 +1090,8 @@ def _agent_key_status() -> Dict[str, Any]:
     and job search do not touch Anthropic, and failing the health check
     would have Fly kill a machine that is serving all of them correctly.
     """
+    if not hosted():
+        return {"status": "disabled", "detail": "Local-only mode"}
     if _agent_key_state["checked"]:
         return {"status": _agent_key_state["status"], "detail": _agent_key_state["detail"]}
 
@@ -3007,6 +3011,23 @@ def delete_resume_endpoint(auth=Depends(verify_api_key)):
     return {"deleted": True}
 
 
+def discovery_key(req: JobDiscoverRequest, auth, *, sources="jsearch-v2,adzuna-v1,remotive-v1"):
+    from candidate_fit_preflight import CANDIDATE_FIT_POLICY_VERSION
+    if not isinstance(auth, dict) or auth.get("user_id") is None or auth.get("anonymous"):
+        return None
+    identity = {
+        "scope": auth["user_id"],
+        "resume": hashlib.sha256(req.resume_text.encode()).hexdigest(),
+        "profile": auth.get("profile_version"),
+        "preferences": auth.get("preferences_version"),
+        "filters": req.model_dump(exclude={"resume_text"}),
+        "sources": sources,
+        "hosted": hosted(),
+        "policy": CANDIDATE_FIT_POLICY_VERSION,
+    }
+    return "discovery:" + hashlib.sha256(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
 @app.post("/jobs/discover")
 def discover_jobs_endpoint(req: JobDiscoverRequest, api_key=Depends(verify_api_key_with_usage)):
     """Search for jobs and score them against a resume. Counts as 1 score usage."""
@@ -3022,9 +3043,8 @@ def discover_jobs_endpoint(req: JobDiscoverRequest, api_key=Depends(verify_api_k
         raise HTTPException(status_code=400, detail="Provide resume_text or upload a resume via POST /resume/upload.")
 
     # Cache check (1-hour TTL for job discovery)
-    cache_content = req.resume_text[:500] + req.job_title + req.location + str(req.remote_only)
-    cache_key = hashlib.sha256(cache_content.encode()).hexdigest()[:32]
-    cached = _get_cached(cache_key)
+    cache_key = discovery_key(req, api_key)
+    cached = _get_cached(cache_key) if cache_key else None
     if cached:
         cached["_cached"] = True
         return JSONResponse(content=cached)
@@ -3038,7 +3058,8 @@ def discover_jobs_endpoint(req: JobDiscoverRequest, api_key=Depends(verify_api_k
             remote_only=req.remote_only,
             max_results=req.max_results,
         )
-        _set_cached(cache_key, result)
+        if cache_key:
+            _set_cached(cache_key, result)
         return JSONResponse(content=result)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Job discovery failed: {str(e)}")
@@ -3663,6 +3684,8 @@ def _career_llm_call(prompt: str) -> str:
             status_code=503,
             detail="Resume parsing unavailable — anthropic package not installed.",
         )
+    if not hosted():
+        raise HTTPException(status_code=503, detail="Hosted parsing disabled")
     client = anthropic.Anthropic()
     response = client.messages.create(
         model="claude-sonnet-5",

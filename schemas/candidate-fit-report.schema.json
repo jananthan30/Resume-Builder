@@ -32,7 +32,7 @@
       "const": "2.0.0"
     },
     "policy_version": {
-      "const": "candidate-fit-policy-v3"
+      "const": "candidate-fit-policy-v4"
     },
     "scorer_version": {
       "const": "evidence-match-v1"
@@ -52,10 +52,7 @@
       "format": "date"
     },
     "threshold": {
-      "type": "number",
-      "minimum": 40,
-      "maximum": 95,
-      "description": "The score bar this report was decided under. Validated as a shape, not pinned to a value: the policy number belongs in code, and hardcoding it here made the bar impossible to calibrate without a wire-contract change."
+      "const": 50.0
     },
     "resume_digest": {
       "type": "string",
@@ -202,7 +199,7 @@
       "type": "boolean"
     },
     "evidence_bundle": {
-      "description": "Self-contained replayable evidence: the requirements, cited resume spans and judgments this report was derived from. Empty exactly when assessment_available is false. Validators replay this bundle \u2014 with no model call \u2014 and reject the report unless every reported number falls back out of it.",
+      "description": "Self-contained replayable evidence: the requirements, cited resume spans and judgments this report was derived from. Empty exactly when assessment_available is false. Validators replay this bundle — with no model call — and reject the report unless every reported number falls back out of it.",
       "type": "object"
     }
   },
@@ -224,13 +221,25 @@
             "const": true
           },
           "score": {
-            "minimum": 70.0
+            "minimum": 50.0
           },
           "hard_knockouts": {
             "maxItems": 0
           },
           "codes": {
             "maxItems": 0
+          },
+          "assessment_available": {
+            "const": true
+          },
+          "eligibility": {
+            "enum": [
+              "PASS",
+              "UNVERIFIED"
+            ]
+          },
+          "evidence_bundle": {
+            "minProperties": 1
           }
         }
       },
@@ -238,6 +247,9 @@
         "properties": {
           "recommendation": {
             "const": "REJECT"
+          },
+          "codes": {
+            "minItems": 1
           }
         }
       }

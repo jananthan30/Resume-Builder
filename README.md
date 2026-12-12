@@ -181,7 +181,7 @@ After running `/resume-builder:setup`, the MCP scorer auto-starts and provides t
 | `extract_text` | Extract text from DOCX/PDF/MD/TXT files |
 | `discover_jobs` | Search live job boards and score each job against your resume |
 
-All listed MCP tools support **cloud-first scoring** — they try the cloud API first and fall back to local scoring automatically. Legacy direct rewrite endpoints or functions are not production-authorized tailoring paths. The capability-isolated native Resume Team is the sole production rewrite and draft-publication path.
+MCP starts in **local-only** mode. External calls require explicit hosted mode. Legacy direct rewrite endpoints or functions are not production-authorized tailoring paths. The capability-isolated native Resume Team is the sole production rewrite and draft-publication path.
 
 ---
 
@@ -403,7 +403,7 @@ Sign up at [getresumehq.com](https://getresumehq.com). After signing up, run `/r
 │              ┌───────┴───────┐              ┌──────┴─────┐  │
 │              │  MCP Server   │              │   DOCX     │  │
 │              │  (FastMCP 3)  │              │ Generator  │  │
-│              │  Cloud-first  │              │ (Workday)  │  │
+│              │  Local first  │              │ (Workday)  │  │
 │              └───────┬───────┘              └────────────┘  │
 │                      │                                      │
 │            ┌─────────┴──────────┐                           │
@@ -422,7 +422,21 @@ Sign up at [getresumehq.com](https://getresumehq.com). After signing up, run `/r
 └─────────────────────────────────────────────────────────────┘
 ```
 
-The MCP server operates in **thin client** mode: it tries the cloud API first for scoring, and falls back to local scoring if the cloud is unavailable or not configured. LLM scoring always runs locally using your own API key (BYOK).
+**Data routing.** The Python tools default to `RESUMEHQ_MODE=local-only`.
+No hosted scoring, external job feeds, remote OCR or model downloads run
+in this mode. For evidence matching, start a loopback OpenAI-compatible
+server, set `EVIDENCE_EXTRACTOR_MODEL=local:your-model` and optionally
+`EVIDENCE_LOCAL_BASE_URL=http://127.0.0.1:11434/v1`. Use a server that
+processes inputs locally. A missing model makes assessment unavailable.
+The calling AI assistant has its own data policy.
+
+Set `RESUMEHQ_MODE=hosted` only after reviewing data transfer. MCP can
+send the complete resume and job description to the configured scorer,
+even without an API key. Fallbacks can use configured evidence providers,
+Anthropic (including generation, job analysis and scanned PDF OCR), and
+job feeds for search queries. The startup message identifies the route.
+Plugin manifests explicitly set local-only and take precedence over .env.
+Change the plugin environment too if opting in, then restart.
 
 ---
 
@@ -490,9 +504,10 @@ The easiest way to link your account is via the setup wizard:
 /resume-builder:setup
 ```
 
-Or manually add to your `.env`:
+To opt into hosted processing in a standalone checkout, add to your `.env`:
 
 ```bash
+RESUMEHQ_MODE=hosted
 SCORER_CLOUD_URL=https://resume-scorer.fly.dev
 SCORER_CLOUD_API_KEY=rb_your_api_key_here
 ```
@@ -509,7 +524,7 @@ The `.mcp.json` file configures the MCP server to auto-start with Claude Code:
       "args": ["mcp_scorer.py"],
       "cwd": "/path/to/Resume-Builder",
       "env": {
-        "SCORER_CLOUD_URL": "https://resume-scorer.fly.dev"
+        "RESUMEHQ_MODE": "local-only"
       }
     }
   }
@@ -522,7 +537,7 @@ The `.mcp.json` file configures the MCP server to auto-start with Claude Code:
 |----------|----------|---------|-------------|
 | `SCORER_CLOUD_URL` | No | `https://resume-scorer.fly.dev` | Cloud scoring API URL |
 | `SCORER_CLOUD_API_KEY` | No | — | Your cloud API key (`rb_...`). Anonymous scoring (5 free) works without this. |
-| `ANTHROPIC_API_KEY` | No | — | For LLM scoring (always runs locally with your key) |
+| `ANTHROPIC_API_KEY` | No | — | For hosted Anthropic calls |
 | `ADZUNA_APP_ID` | No | — | For job discovery (free at [developer.adzuna.com](https://developer.adzuna.com/)) |
 | `ADZUNA_APP_KEY` | No | — | For job discovery |
 | `RAPIDAPI_KEY` | No | — | Enables the JSearch job source (aggregated boards) |
@@ -692,7 +707,7 @@ The DOCX generator produces files optimized for Applicant Tracking Systems (Work
 |-----------|------------|
 | AI Agent Framework | [Claude Code](https://docs.anthropic.com/en/docs/claude-code) / [claude.ai](https://claude.ai) |
 | LLM | [Claude](https://www.anthropic.com/claude) (Anthropic) |
-| MCP Server | [FastMCP 3.0](https://gofastmcp.com/) (auto-starts with plugin, cloud-first thin client) |
+| MCP Server | [FastMCP 3.0](https://gofastmcp.com/) (auto-starts with plugin, local by default) |
 | Embeddings | [Sentence Transformers](https://sbert.net/) (all-MiniLM-L6-v2) |
 | NLP | NLTK (lemmatization), TextStat (readability) |
 | Search | BM25Plus (rank-bm25), NetworkX (skill graphs) |
@@ -802,7 +817,7 @@ specific model, profile, or Ultra setting.
 0. Before any role/team invocation or output creation, the coordinator runs
    `candidate_fit_preflight.py` against the exact JD and only the configured
    master resume—never a prior tailored resume. The canonical
-   `candidate-fit-policy-v3` report must clear the fit bar (default 50) with
+   `candidate-fit-policy-v4` report must clear the fit bar (default 50) with
    trustworthy extraction, zero hard knockouts, `passed: true`, and no codes. Scores below the bar
    (including 60–69) or hard knockouts return `REJECTED:CANDIDATE_FIT`;
    unavailable, malformed, stale, or mismatched reports return

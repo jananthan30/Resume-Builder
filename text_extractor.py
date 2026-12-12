@@ -19,6 +19,8 @@ import os
 import urllib.request
 from pathlib import Path
 
+from data_routing import hosted
+
 # ---------------------------------------------------------------------------
 # DOCX Extraction
 # ---------------------------------------------------------------------------
@@ -120,6 +122,8 @@ def _ocr_via_claude(file_path: str) -> str:
     OCR a scanned PDF using Claude's vision API.
     Requires ANTHROPIC_API_KEY env var and PyMuPDF (fitz) for rendering.
     """
+    if not hosted():
+        raise RuntimeError("Hosted OCR disabled")
     api_key = os.getenv("ANTHROPIC_API_KEY", "")
     if not api_key:
         raise RuntimeError("ANTHROPIC_API_KEY not set — cannot OCR scanned PDF")
@@ -234,7 +238,7 @@ def _extract_pdf(file_path: str) -> str:
 
     # Scanned PDF — try OCR
     # Option 1: Claude Vision API
-    if os.getenv("ANTHROPIC_API_KEY"):
+    if hosted() and os.getenv("ANTHROPIC_API_KEY"):
         try:
             return _ocr_via_claude(file_path)
         except Exception:

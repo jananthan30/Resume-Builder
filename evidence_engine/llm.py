@@ -32,6 +32,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Protocol, runtime_checkable
 
+from data_routing import LOCAL_SETUP, hosted, local_model_url
 from pii_redactor import redact_text
 
 # Unchanged default. Cost work happens by configuring a different model, never
@@ -315,6 +316,8 @@ class AnthropicClient(_HostedClient):
         self.model_id = model
         self.max_output_tokens = max_output_tokens
         _load_env_file()
+        if not hosted():
+            raise LLMTransportError(LOCAL_SETUP)
         import anthropic
         self._client = anthropic.Anthropic()
 
@@ -364,6 +367,10 @@ class OpenAICompatibleClient(_HostedClient):
                         or _DEFAULT_LOCAL_BASE_URL)
         if not resolved:
             raise LLMTransportError(f"provider {provider.name} has no base URL")
+        if provider.name == "local":
+            resolved = local_model_url(resolved)
+        elif not hosted():
+            raise LLMTransportError(LOCAL_SETUP)
         self.base_url = resolved.rstrip("/")
 
         self._api_key = os.getenv(provider.api_key_env) if provider.api_key_env else None
@@ -377,7 +384,7 @@ class OpenAICompatibleClient(_HostedClient):
             )
 
         import httpx
-        self._http = httpx.Client(timeout=_REQUEST_TIMEOUT_SECONDS)
+        self._http = httpx.Client(timeout=_REQUEST_TIMEOUT_SECONDS, trust_env=provider.name != "local", follow_redirects=False)
 
     def _post(self, body: dict, headers: dict):
         """POST once, retrying only genuinely transient failures.
@@ -504,6 +511,8 @@ def build_client(spec: str = DEFAULT_MODEL_SPEC,
     turns into a fail-closed "LLM unavailable" rather than a fit rejection.
     """
     provider, model = parse_model_spec(spec)
+    if not hosted() and provider.name != "local":
+        raise ValueError(LOCAL_SETUP)
     if provider.base_url is None and provider.name == "anthropic":
         return AnthropicClient(model, max_output_tokens=max_output_tokens)
     return OpenAICompatibleClient(provider, model,
@@ -532,7 +541,9 @@ def model_id_for(spec: str) -> str:
     aggregator's backend pin, which is part of what makes a run reproducible.
     """
     provider, model = parse_model_spec(spec)
+    if not hosted() and provider.name != "local":
+        raise ValueError(LOCAL_SETUP)
     if provider.name == "openrouter":
         _load_env_file()
         return _openrouter_routing(model)[1]
-    return model
+    return f"local:{model}" if provider.name == "local" else model

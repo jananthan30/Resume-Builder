@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
+from data_routing import hosted
 from evidence_engine.models import EvidenceSpan
 
 _CACHE_DIR = Path("embed_cache")
@@ -32,7 +33,7 @@ def _get_model():
     if _model is None and not _load_failed:
         try:
             from sentence_transformers import SentenceTransformer
-            _model = SentenceTransformer(_MODEL_NAME)
+            _model = SentenceTransformer(_MODEL_NAME, local_files_only=not hosted())
         except Exception:
             _load_failed = True
     return _model

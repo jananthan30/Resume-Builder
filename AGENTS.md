@@ -37,9 +37,9 @@ configured master resume, and the local deterministic audit helpers.
   output/application directory, resume development, DOCX, or tracker work, run
   `candidate_fit_preflight.py` against the exact JD and only the configured
   `master_resume_path` (never a previous tailored resume). Continue only with a
-  canonical, digest-bound `candidate-fit-policy-v3` report scoring at least 70,
+  canonical, digest-bound `candidate-fit-policy-v4` report scoring at least 50,
   trustworthy extraction, zero hard knockouts, `passed: true`, and no codes. A
-  lower score (including 60–69) or hard knockout is
+  lower score or hard knockout is
   `REJECTED:CANDIDATE_FIT`; unavailable, malformed, stale, or mismatched analysis
   is `FAILED:CANDIDATE_FIT_PREFLIGHT`. Both fail closed with no bypass. ATS/HR
   baseline scores are advisory and cannot override candidate fit.
@@ -50,7 +50,7 @@ configured master resume, and the local deterministic audit helpers.
   "PharmD/PhD or equivalent" listings); hard knockouts degrade the score with an
   informative cap (1 → 55, 2 → 45, 3+ → 35) instead of flattening to 35.
 - Stretch-zone review layer: when the deterministic floor passes (trustworthy
-  extraction, zero hard knockouts) but the score is below 70, the coordinator may
+  extraction, zero hard knockouts) but the score is below 50, the coordinator may
   run `python candidate_fit_review.py --resume <master> --job-description <jd>
   --run-id <id> --case-id <id> --as-of-date <date> --json`. It invokes two
   structurally distinct native reviewers (skeptical-recruiter and
@@ -61,7 +61,7 @@ configured master resume, and the local deterministic audit helpers.
   citations, or reviewer unavailability fail closed. A review-certified pass
   authorizes coordinator-built manual packages only; the hardened
   `native_resume_team.py` runtime still requires the deterministic
-  `candidate-fit-policy-v3` pass (`passed: true`, score ≥ 70) and does not
+  `candidate-fit-policy-v4` pass (`passed: true`, score ≥ 50) and does not
   consume review reports.
 - Manual user override: the final call belongs to the user. After any gate
   rejection (deterministic or review), the user may record a deliberate

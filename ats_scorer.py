@@ -68,7 +68,7 @@ def get_sbert_model():
         with _sbert_lock:
             if _sbert_model is None and not _sbert_load_failed:
                 try:
-                    _sbert_model = SentenceTransformer('all-MiniLM-L6-v2')
+                    _sbert_model = SentenceTransformer('all-MiniLM-L6-v2', local_files_only=not hosted())
                 except Exception as exc:
                     _sbert_load_failed = True
                     _sbert_load_error = str(exc)
@@ -82,6 +82,8 @@ def get_sbert_model():
 import hashlib
 
 import numpy as np
+
+from data_routing import hosted
 
 _EMBED_CACHE_DIR = Path(__file__).parent / "embed_cache"
 

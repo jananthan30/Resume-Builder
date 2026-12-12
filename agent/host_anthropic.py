@@ -682,6 +682,9 @@ class AnthropicHost:
         module stays importable with no SDK installed and no API key set.
         """
         if self._client is None:
+            from data_routing import hosted
+            if not hosted():
+                raise HostRefusal("Hosted model disabled")
             import anthropic  # local import: keep import-time SDK-free
 
             # Both bounds are explicit because both SDK defaults are wrong

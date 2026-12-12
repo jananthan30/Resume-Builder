@@ -5,7 +5,7 @@
       "args": ["${CLAUDE_PLUGIN_ROOT}/mcp_scorer.py"],
       "cwd": "${CLAUDE_PLUGIN_ROOT}",
       "env": {
-        "SCORER_CLOUD_URL": "https://resume-scorer.fly.dev"
+        "RESUMEHQ_MODE": "local-only"
       }
     }
   }

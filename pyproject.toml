@@ -50,7 +50,7 @@ resumehq-mcp = "mcp_scorer:main"
 include-package-data = false
 py-modules = [
     "ats_scorer", "hr_scorer", "mcp_scorer", "text_extractor", "legacy_rewrite_guard",
-    "cloud.client", "job_discovery", "job_fit_scorer", "llm_scorer", "pii_redactor",
+    "cloud.client", "data_routing", "job_discovery", "job_fit_scorer", "llm_scorer", "pii_redactor",
     "candidate_fit_preflight", "candidate_fit_judge", "docx_generator",
     "final_receipt_verifier", "resume_integrity_audit", "human_voice_audit",
     "evidence_audit", "claim_provenance_audit", "multi_agent_team", "native_resume_team",

@@ -1,5 +1,6 @@
 """Run with python -I after installing the wheel in an empty environment."""
 import io
+import os
 import sys
 from pathlib import Path
 from unittest.mock import patch
@@ -35,7 +36,7 @@ result = match_texts(
 )
 assert result.status == "OK" and result.matches, result.error
 response = io.BytesIO(b'{"jobs":[{"id":123,"title":"Engineer","description":"<b>Python</b>"}]}')
-with patch("urllib.request.urlopen", return_value=response):
+with patch.dict(os.environ, RESUMEHQ_MODE="hosted"), patch("urllib.request.urlopen", return_value=response):
     assert job_discovery.search_remotive("Engineer")[0]["description"] == "Python"
 create_ats_cover_letter("sample.docx", "Sample Applicant", {}, "1 May", {"company": "Example Lab"},
                         "Engineer", ["I built Python services."])

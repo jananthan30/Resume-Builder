@@ -5,6 +5,7 @@ Used by mcp_scorer.py to try cloud API first, fall back to local scoring.
 """
 
 import os
+from data_routing import hosted
 import json
 import time
 from typing import Dict, Any, Optional
@@ -21,7 +22,7 @@ CLOUD_RETRIES = int(os.getenv("SCORER_CLOUD_RETRIES", "2"))
 
 def _is_cloud_configured() -> bool:
     """Check if cloud scoring is configured. API key is optional (anonymous access allowed)."""
-    return bool(CLOUD_API_URL)
+    return hosted() and bool(CLOUD_API_URL)
 
 
 def cloud_score(
@@ -70,6 +71,7 @@ def cloud_score(
                 body = resp.read().decode("utf-8")
                 result = json.loads(body)
                 result["_source"] = "cloud"
+                result["_processor"] = req.host
                 return result
 
         except HTTPError as e:
@@ -117,7 +119,7 @@ def cloud_score(
 def cloud_get_resume() -> Optional[Dict[str, Any]]:
     """Fetch the user's saved resume from cloud.
     Returns dict with resume_text + metadata, or None if not configured / not found."""
-    if not CLOUD_API_KEY:
+    if not _is_cloud_configured() or not CLOUD_API_KEY:
         return None
     url = f"{CLOUD_API_URL.rstrip('/')}/resume"
     headers = {"X-API-Key": CLOUD_API_KEY, "Accept": "application/json"}
@@ -136,7 +138,7 @@ def cloud_get_resume() -> Optional[Dict[str, Any]]:
 def cloud_save_resume(text: str, filename: str = "resume.txt") -> Optional[Dict[str, Any]]:
     """Upload or replace the user's saved resume in the cloud.
     Returns metadata dict or None on failure."""
-    if not CLOUD_API_KEY:
+    if not _is_cloud_configured() or not CLOUD_API_KEY:
         return None
     url = f"{CLOUD_API_URL.rstrip('/')}/resume/upload"
     payload = {"resume_text": text, "resume_filename": filename}

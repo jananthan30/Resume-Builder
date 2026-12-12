@@ -13,6 +13,8 @@ Usage:
 import json
 from typing import Any, Dict, List, Optional, Tuple
 
+from data_routing import hosted
+
 # Try to import Anthropic SDK
 try:
     import anthropic
@@ -60,6 +62,8 @@ def score_with_llm(
         - model_used: Which model produced the scores
     """
     _require_hosted_model(model)
+    if not hosted():
+        return {"error": "Hosted generation disabled in local-only mode."}
     if not ANTHROPIC_AVAILABLE:
         return {
             'error': 'anthropic package not installed',
@@ -271,6 +275,8 @@ def generate_cover_letter(
         - word_count: Total word count
     """
     _require_hosted_model(model)
+    if not hosted():
+        return {"error": "Hosted generation disabled in local-only mode."}
     if not ANTHROPIC_AVAILABLE:
         return {
             "error": "anthropic package not installed",

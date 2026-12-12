@@ -23,6 +23,8 @@ from datetime import datetime
 from html.parser import HTMLParser
 from typing import Any, Dict, List, Optional
 
+from data_routing import hosted
+
 # ---------------------------------------------------------------------------
 # HTML Stripping
 # ---------------------------------------------------------------------------
@@ -123,6 +125,8 @@ def search_adzuna(
     results_per_page: int = 50,
 ) -> List[Dict[str, Any]]:
     """Search Adzuna for jobs. Returns normalized job dicts."""
+    if not hosted():
+        return []
     app_id = os.getenv("ADZUNA_APP_ID", "")
     app_key = os.getenv("ADZUNA_APP_KEY", "")
     if not app_id or not app_key:
@@ -203,6 +207,8 @@ REMOTIVE_URL = "https://remotive.com/api/remote-jobs"
 
 def search_remotive(query: str) -> List[Dict[str, Any]]:
     """Search Remotive for remote jobs. Returns normalized job dicts."""
+    if not hosted():
+        return []
     params = {"search": query, "limit": "50"}
     url = f"{REMOTIVE_URL}?{urllib.parse.urlencode(params)}"
 
@@ -282,6 +288,8 @@ def search_jsearch(
     num_pages: int = 1,
 ) -> List[Dict[str, Any]]:
     """Search JSearch (Google for Jobs) for jobs. Returns normalized job dicts."""
+    if not hosted():
+        return []
     api_key = os.getenv("RAPIDAPI_KEY", "")
     if not api_key:
         return []
@@ -453,7 +461,7 @@ def analyze_resume_for_search(resume_text: str, include_queries: bool = True) ->
 
     Falls back to empty dict if no API key or the call fails.
     """
-    api_key = os.getenv("ANTHROPIC_API_KEY", "")
+    api_key = os.getenv("ANTHROPIC_API_KEY", "") if hosted() else ""
     if not api_key:
         return {}
 
@@ -649,7 +657,7 @@ def _ai_role_filter(
 
     Falls back to all candidates on any error.
     """
-    api_key = os.getenv("ANTHROPIC_API_KEY", "")
+    api_key = os.getenv("ANTHROPIC_API_KEY", "") if hosted() else ""
     if not api_key or not candidates:
         return candidates
 
@@ -766,6 +774,8 @@ def discover_jobs(
     Returns:
         Dict with ranked jobs, query info, and attribution.
     """
+    if not hosted():
+        return {"jobs": [], "message": "Online job search is disabled in local-only mode."}
     max_results = min(max(max_results, 1), 20)
     all_jobs: List[Dict[str, Any]] = []
 

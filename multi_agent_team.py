@@ -1928,6 +1928,20 @@ def validate_recomputed_candidate_fit_report(
     return True, passed
 
 
+def validate_archived_fit_v3(report: Any, **context: str) -> bool:
+    """Read-only replay of the v3 evidence policy with its historical 50 floor.
+
+    V4 retains v3 scoring and bundle semantics. Never return an authorizing
+    decision here or pass a historical report to current receipt consumers.
+    """
+    if not isinstance(report, dict) or report.get("policy_version") != "candidate-fit-policy-v3":
+        return False
+    valid, _ = validate_recomputed_candidate_fit_report(
+        {**report, "policy_version": CANDIDATE_FIT_POLICY_VERSION}, **context
+    )
+    return valid
+
+
 def _validate_authorization_report(
     report: Any,
     draft: str,

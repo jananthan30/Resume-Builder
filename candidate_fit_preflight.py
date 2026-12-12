@@ -18,8 +18,7 @@ last two is the whole point:
                 candidate who holds an unlisted licence must not be refused
     PASS        the requirement is explicitly evidenced -> PROCEED
 
-NETWORK DEPENDENCY (changed 2026-08-14): this gate previously ran fully
-offline with semantics disabled. It now calls a hosted model on every run.
+This gate requires a configured local model or explicit hosted mode.
 When that call cannot be made the gate fails closed with
 ASSESSMENT_UNAVAILABLE, which is deliberately distinct from a fit rejection —
 "we could not assess you" must never be reported as "you do not qualify".
@@ -109,7 +108,7 @@ def resolve_threshold(requested: object) -> float:
 # validate against v3 logic, which is intended: historical authorizations are
 # never silently reinterpreted under new rules.
 CANDIDATE_FIT_SCHEMA_VERSION = "2.0.0"
-CANDIDATE_FIT_POLICY_VERSION = "candidate-fit-policy-v3"
+CANDIDATE_FIT_POLICY_VERSION = "candidate-fit-policy-v4"
 CANDIDATE_FIT_SCORER_VERSION = "evidence-match-v1"
 
 # Replaces the former SEMANTIC_MODE = "disabled". The gate is no longer
@@ -888,7 +887,7 @@ def assess_candidate_fit(
     the advice adapts to the person asking.
 
     ``llm`` is injectable so tests can drive the gate deterministically. In
-    production it defaults to the hosted client, and a failure to reach it is
+    normal operation it uses the configured client, and a failure to reach it is
     reported as ASSESSMENT_UNAVAILABLE rather than as a fit rejection.
     """
     if not isinstance(resume_text, str) or not isinstance(job_description_text, str):

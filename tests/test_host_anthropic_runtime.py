@@ -302,6 +302,7 @@ def test_candidate_fit_default_call_disables_adaptive_thinking(monkeypatch):
     """The strict JSON judge must reserve its output budget for visible JSON."""
 
     client = _Client([_text_response({"verdict": "PASS"})])
+    monkeypatch.setenv("RESUMEHQ_MODE", "hosted")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
     monkeypatch.setitem(
         sys.modules, "anthropic", SimpleNamespace(Anthropic=lambda: client)

@@ -353,7 +353,7 @@ explicitly requests those pins; Claude must not receive Codex-only flags.
 0. **Candidate fit** runs `candidate_fit_preflight.py` against only the configured
    master resume and exact JD before any output or role invocation. It runs the
    **evidence engine** — the same requirement-to-evidence matcher used for
-   scoring — and requires a canonical, digest-bound `candidate-fit-policy-v3`
+   scoring — and requires a canonical, digest-bound `candidate-fit-policy-v4`
    report with score at least the default bar (50; `CANDIDATE_FIT_THRESHOLD`),
    trustworthy extraction, `passed: true`, and no codes.
 

@@ -140,6 +140,7 @@ tests/*
 !tests/conftest.py
 !tests/test_docx_generator_optional_summary.py
 !tests/test_host_anthropic_runtime.py
+!tests/test_policy_routing.py
 !tests/fixtures/
 tests/fixtures/*
 !tests/fixtures/resume_integrity/

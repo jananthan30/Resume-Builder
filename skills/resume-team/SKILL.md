@@ -15,11 +15,10 @@ description: Run the capability-isolated native Researcher, Writer, Auditor, and
 
    `python candidate_fit_preflight.py --resume <CONFIGURED_MASTER> --job-description <PRIVATE_EXACT_JD.txt> --run-id <RUN_ID> --case-id <CASE_ID> --as-of-date <YYYY-MM-DD> --json`
 
-   Continue only on exit `0` and a valid digest-bound `candidate-fit-policy-v3`
-   report with threshold `70.0`, score at least `70`, trustworthy extraction, zero
+   Continue only on exit `0` and a valid digest-bound `candidate-fit-policy-v4`
+   report with threshold `50.0`, score at least `50`, trustworthy extraction, zero
    hard knockouts, `passed: true`, and no codes. Canonically hash the exact report
-   as `candidate_fit_report_digest`. Exit `1`, any score below 70 (including
-   60–69), or any hard knockout is `REJECTED:CANDIDATE_FIT`; report it and create
+   as `candidate_fit_report_digest`. Exit `1`, any score below 50, or any hard knockout is `REJECTED:CANDIDATE_FIT`; report it and create
    no output, draft, DOCX, or tracker row. Exit `2` or an unavailable, malformed,
    stale, non-canonical, or digest-mismatched report is
    `FAILED:CANDIDATE_FIT_PREFLIGHT`. Neither condition has a bypass. ATS/HR scores

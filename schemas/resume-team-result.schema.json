@@ -395,7 +395,7 @@
           "const": "2.0.0"
         },
         "policy_version": {
-          "const": "candidate-fit-policy-v3"
+          "const": "candidate-fit-policy-v4"
         },
         "scorer_version": {
           "const": "evidence-match-v1"
@@ -415,9 +415,7 @@
           "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
         },
         "threshold": {
-          "type": "number",
-          "minimum": 40,
-          "maximum": 95
+          "const": 50.0
         },
         "resume_digest": {
           "$ref": "#/$defs/digest"
@@ -535,10 +533,11 @@
           "type": "boolean"
         },
         "evidence_bundle": {
-          "description": "Self-contained replayable evidence: the requirements, cited resume spans and judgments this report was derived from. Empty exactly when assessment_available is false. Validators replay this bundle \u2014 with no model call \u2014 and reject the report unless every reported number falls back out of it.",
+          "description": "Self-contained replayable evidence: the requirements, cited resume spans and judgments this report was derived from. Empty exactly when assessment_available is false. Validators replay this bundle — with no model call — and reject the report unless every reported number falls back out of it.",
           "type": "object"
         }
-      }
+      },
+      "description": "Fixed candidate-fit policy. Replay and verify evidence before use."
     },
     "candidateFitPassingReport": {
       "allOf": [
@@ -563,12 +562,12 @@
               "maxItems": 0
             },
             "score": {
-              "minimum": 40
+              "minimum": 50.0
             }
           }
         }
       ],
-      "description": "A deterministic assessment that itself passed the configured threshold (which the validator pins; 40 is the clamp floor)."
+      "description": "The current policy must pass before draft authorization."
     },
     "nativeAgentId": {
       "type": "string",

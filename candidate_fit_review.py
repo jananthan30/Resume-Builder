@@ -1,9 +1,9 @@
 """Two-reviewer candidate-fit review layer (candidate-fit-review/v1).
 
 Design: agents propose, code disposes. The deterministic preflight
-(candidate-fit-policy-v3) remains the objective floor. When the floor passes
+(candidate-fit-policy-v4) remains the objective floor. When the floor passes
 with zero hard knockouts but the score lands in the stretch zone below the
-fixed 70.0 threshold, two structurally distinct native reviewers — a
+fixed 50.0 threshold, two structurally distinct native reviewers — a
 skeptical recruiter lens and a domain hiring-manager lens — judge the
 application holistically. Every claim in a verdict must cite exact lines
 from the resume or the job description; code verifies every citation against

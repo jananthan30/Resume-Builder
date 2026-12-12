@@ -237,6 +237,9 @@ def fetch_jd_from_url(url: str, timeout: int = 15) -> Optional[str]:
     raised when the response exceeds the size cap or the whole fetch outruns its
     deadline; both are refusals, not silent truncation.
     """
+    from data_routing import hosted
+    if not hosted():
+        return None
     # Strip tracking params — reduces bot-detection likelihood
     url = _strip_tracking_params(url)
 
@@ -308,6 +311,9 @@ def extract_jd_with_ai(
     Use Claude Sonnet 5 to pull out just the job-description content from a
     raw page dump.  Falls back to returning *raw_text* unchanged on any error.
     """
+    from data_routing import hosted
+    if not hosted():
+        return None
     key = api_key or os.getenv("ANTHROPIC_API_KEY", "")
     if not key:
         return raw_text

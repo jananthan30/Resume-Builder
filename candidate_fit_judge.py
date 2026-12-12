@@ -48,6 +48,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Callable
 
+from data_routing import hosted
+
 __all__ = [
     "DEFAULT_JUDGE_MODEL",
     "JUDGE_PROMPT_VERSION",
@@ -288,6 +290,8 @@ def _default_llm_call(system: str, user: str, model: str) -> str:
         import anthropic  # Deferred: import safety mirrors agent.host_anthropic.
     except Exception as exc:  # pragma: no cover - environment-specific
         raise JudgeUnavailable("anthropic SDK unavailable") from exc
+    if not hosted():
+        raise JudgeUnavailable("Hosted judge disabled")
     if not os.environ.get("ANTHROPIC_API_KEY"):
         raise JudgeUnavailable("no API key configured")
     try:

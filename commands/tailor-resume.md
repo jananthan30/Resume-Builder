@@ -20,11 +20,11 @@ resume—never a previously tailored resume. Generate one safe `run_id`, one saf
 
 `python candidate_fit_preflight.py --resume <configured-master-resume> --job-description <private-exact-JD.txt> --run-id <run_id> --case-id <case_id> --as-of-date <YYYY-MM-DD> --json`
 
-Require exit `0` and a valid `candidate-fit-policy-v3` report bound to the same
+Require exit `0` and a valid `candidate-fit-policy-v4` report bound to the same
 IDs, date, master SHA-256, and exact-JD SHA-256. Canonically hash it as
-`candidate_fit_report_digest`. Continue only with exact threshold `70.0`, score at
-least 70, trustworthy extraction, zero hard knockouts, `passed: true`, and no
-codes. Exit `1`, a score below 70 (including 60–69), or any hard knockout is
+`candidate_fit_report_digest`. Continue only with exact threshold `50.0`, score at
+least 50, trustworthy extraction, zero hard knockouts, `passed: true`, and no
+codes. Exit `1`, a score below 50, or any hard knockout is
 `REJECTED:CANDIDATE_FIT`; create no application directory, draft, DOCX, or tracker
 row and invoke no role or native team. Exit `2` or an unavailable, malformed,
 stale, non-canonical, or digest-mismatched report is

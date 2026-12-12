@@ -23,12 +23,11 @@ strict ISO `as_of_date`, then run:
 
 `python candidate_fit_preflight.py --resume <configured-master-resume> --job-description <private-exact-JD.txt> --run-id <run_id> --case-id <case_id> --as-of-date <YYYY-MM-DD> --json`
 
-Require exit `0` plus a valid `candidate-fit-policy-v3` report bound to the same
+Require exit `0` plus a valid `candidate-fit-policy-v4` report bound to the same
 IDs, date, master SHA-256, and exact-JD SHA-256. Canonically hash it as
-`candidate_fit_report_digest`. Proceed only when `threshold` is exactly `70.0`,
-`score >= 70`, `extraction_trustworthy` is true, `hard_knockouts` is empty,
-`passed` is true, and `codes` is empty. Exit `1`, a score below 70 (including
-60–69), or any hard knockout is `REJECTED:CANDIDATE_FIT`; stop with no team/role
+`candidate_fit_report_digest`. Proceed only when `threshold` is exactly `50.0`,
+`score >= 50`, `extraction_trustworthy` is true, `hard_knockouts` is empty,
+`passed` is true, and `codes` is empty. Exit `1`, a score below 50, or any hard knockout is `REJECTED:CANDIDATE_FIT`; stop with no team/role
 invocation and no application directory, draft, DOCX, or tracker mutation. Exit
 `2` or an unavailable, malformed, stale, non-canonical, or digest-mismatched
 report is `FAILED:CANDIDATE_FIT_PREFLIGHT` and fails closed. There is no automatic

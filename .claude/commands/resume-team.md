@@ -21,12 +21,12 @@ resume. Generate one safe `run_id`, one safe `case_id`, and one strict ISO calen
 
 `python candidate_fit_preflight.py --resume <configured-master-resume> --job-description <private-exact-JD.txt> --run-id <run_id> --case-id <case_id> --as-of-date <YYYY-MM-DD> --json`
 
-The JSON report must contain exactly the trusted `candidate-fit-policy-v3`
+The JSON report must contain exactly the trusted `candidate-fit-policy-v4`
 assessment bound to those run/case IDs, date, master-resume SHA-256, and exact-JD
 SHA-256. Recompute its canonical JSON SHA-256 as `candidate_fit_report_digest`.
-Continue only on exit `0` and a valid report with `threshold: 70.0`, `score >= 70`,
+Continue only on exit `0` and a valid report with `threshold: 50.0`, `score >= 50`,
 `extraction_trustworthy: true`, `hard_knockouts: []`, `passed: true`, and
-`codes: []`. Exit `1`, any score below 70 (including 60–69), or any hard knockout
+`codes: []`. Exit `1`, any score below 50, or any hard knockout
 is terminal `REJECTED:CANDIDATE_FIT`; do not invoke Researcher, Writer, Auditor,
 Editor, or `native_resume_team.py`, and do not create an application directory,
 DOCX, tracker row, or resume draft. Exit `2` or any unavailable, malformed,

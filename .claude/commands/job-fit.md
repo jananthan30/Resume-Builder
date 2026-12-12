@@ -23,17 +23,17 @@ $ARGUMENTS
    `python candidate_fit_preflight.py --resume <configured-master-resume> --job-description <private-exact-JD.txt> --run-id <run_id> --case-id <case_id> --as-of-date <YYYY-MM-DD> --json`
 
 4. Parse only the JSON report. Require `schema_version: "1.0.0"`,
-   `policy_version: "candidate-fit-policy-v3"`,
+   `policy_version: "candidate-fit-policy-v4"`,
    `scorer_version: "evidence-match-v1"`, the exact run/case IDs and date,
-   exact master/JD SHA-256 digests, exact `threshold: 70.0`, all seven named
+   exact master/JD SHA-256 digests, exact `threshold: 50.0`, all seven named
    component scores, a boolean `extraction_trustworthy`, `hard_knockouts`,
    `passed`, and ordered `codes`. Recompute the canonical JSON SHA-256 and display
    it as `candidate_fit_report_digest`.
-5. Proceed status is valid only when the process exits `0`, `score >= 70`,
+5. Proceed status is valid only when the process exits `0`, `score >= 50`,
    extraction is trustworthy, `hard_knockouts` is empty, `passed` is true, and
    `codes` is empty. No dimension, recommendation, ATS score, HR score, or user
    preference can compensate for a failed condition.
-6. Exit `1`, any score below 70, or any hard knockout is
+6. Exit `1`, any score below 50, or any hard knockout is
    `REJECTED:CANDIDATE_FIT`. Exit `2` or an unavailable, malformed, non-canonical,
    stale, or digest-mismatched report is `FAILED:CANDIDATE_FIT_PREFLIGHT`. Both
    fail closed and authorize no tailoring, role/native-team invocation, output,
@@ -49,7 +49,7 @@ Display the exact source-bound decision clearly:
 ================================================================
 
   Source: configured master_resume_path
-  Policy: candidate-fit-policy-v3 | Threshold: 70.0
+  Policy: candidate-fit-policy-v4 | Threshold: 50.0
   Master digest: [SHA-256]
   JD digest: [SHA-256]
   Report digest: [candidate_fit_report_digest]
@@ -76,14 +76,14 @@ Display the exact source-bound decision clearly:
 
 ## Fixed recommendation policy
 
-- `70–100`, zero hard knockouts, trustworthy extraction: `PROCEED`. The same
+- `50–100`, zero hard knockouts, trustworthy extraction: `PROCEED`. The same
   report and digest must be recomputed and bound into any later
   `resume-team-result/v2` and `resume-team-final-receipt/v2`.
-- `60–69`: `REJECTED:CANDIDATE_FIT` — blocked for manual reconsideration. The
+- `40–49`: `REJECTED:CANDIDATE_FIT` — blocked for manual reconsideration. The
   system must not automatically tailor or offer a bypass. Reconsideration means
   reviewing the target or adding genuine evidence to the master resume, then
   running a fresh assessment; it is not permission to override the threshold.
-- Below `60`: `REJECTED:CANDIDATE_FIT` — target a closer role or correct genuinely
+- Below `40`: `REJECTED:CANDIDATE_FIT` — target a closer role or correct genuinely
   wrong source input before a fresh assessment.
 - Any hard knockout: `REJECTED:CANDIDATE_FIT` regardless of score.
 - Untrustworthy extraction or any invalid report:

@@ -18,7 +18,7 @@ Tools:
     get_saved_resume  — Retrieve previously saved resume
     extract_text      — Read PDF/DOCX/MD/TXT files
 
-Cloud-first: tries https://resume-scorer.fly.dev, falls back to local scoring.
+Local-only by default. Set RESUMEHQ_MODE=hosted to enable external providers.
 
 Usage:
     fastmcp run mcp_scorer.py
@@ -36,21 +36,38 @@ if os.path.isfile(_env_path):
             _line = _line.strip()
             if _line and not _line.startswith("#") and "=" in _line:
                 _k, _, _v = _line.partition("=")
-                os.environ[_k.strip()] = _v.strip()
+                os.environ.setdefault(_k.strip(), _v.strip())
 
 # Ensure project root is on sys.path
 PROJECT_ROOT = str(Path(__file__).parent)
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
+from urllib.parse import urlsplit
+
+from data_routing import hosted
+
+if not hosted():
+    os.environ.update(FASTMCP_CHECK_FOR_UPDATES="off", FASTMCP_TELEMETRY_MODE="off", OTEL_SDK_DISABLED="true",
+                      HF_HUB_DISABLE_TELEMETRY="1", HF_HUB_OFFLINE="1")
+
 from fastmcp import FastMCP
+
+
+def routing_status():
+    if not hosted():
+        return "Local-only mode. External processors and online discovery are disabled."
+    host = urlsplit(os.getenv("SCORER_CLOUD_URL", "https://resume-scorer.fly.dev")).hostname
+    return f"Hosted mode. Scoring may send full inputs to {host}. Model calls may use Anthropic or configured evidence providers."
+
+
 
 from legacy_rewrite_guard import native_resume_team_required_response
 
 mcp = FastMCP(
     "AI Resume Tuner",
     instructions=(
-        "Resume optimization toolkit. Score resumes against job descriptions "
+        routing_status() + " Resume optimization toolkit. Score resumes against job descriptions "
         "using ATS keyword matching, HR recruiter simulation, and optional "
         "LLM-augmented analysis. Supports PDF, DOCX, Markdown, and plain text."
     ),
@@ -75,7 +92,7 @@ UPGRADE_URL = "https://getresumehq.com"
 
 def _try_cloud(endpoint: str, resume_text: str, jd_text: str, extra: dict = None):
     """Try cloud API first. Returns result dict or None."""
-    if not CLOUD_AVAILABLE:
+    if not hosted() or not CLOUD_AVAILABLE:
         return None
     try:
         return cloud_score(endpoint, resume_text, jd_text, extra)
@@ -530,7 +547,7 @@ def save_resume(resume_text: str, filename: str = "resume.txt") -> dict:
     Returns:
         Confirmation dict with saved=True, char_count, and content_hash.
     """
-    if not CLOUD_AVAILABLE:
+    if not hosted() or not CLOUD_AVAILABLE:
         return {"error": "Cloud not configured. Set SCORER_CLOUD_URL and SCORER_CLOUD_API_KEY in your .env file."}
     result = cloud_save_resume(resume_text, filename)
     if result is None:
@@ -549,7 +566,7 @@ def get_saved_resume() -> dict:
         Dict with resume_text, filename, char_count, uploaded_at if found,
         or {"resume_on_file": False} if no resume is saved.
     """
-    if not CLOUD_AVAILABLE:
+    if not hosted() or not CLOUD_AVAILABLE:
         return {"error": "Cloud not configured. Set SCORER_CLOUD_URL and SCORER_CLOUD_API_KEY in your .env file."}
     result = cloud_get_resume()
     if result is None:
@@ -615,7 +632,7 @@ def extract_text(file_path: str) -> dict:
 
 def _overall_assessment(ats_score: float, hr_score: float) -> str:
     if ats_score >= 75 and hr_score >= 70:
-        return "STRONG: Passes both ATS and HR evaluation. Ready to submit."
+        return "STRONG: Passes both ATS and HR evaluation. Review the application before deciding."
     elif ats_score >= 75 and hr_score < 70:
         return "ATS READY, HR WEAK: Will pass ATS filters but may not impress recruiters. Strengthen impact signals."
     elif ats_score < 75 and hr_score >= 70:
@@ -628,6 +645,7 @@ def _overall_assessment(ats_score: float, hr_score: float) -> str:
 
 def main() -> None:
     """Console entry point (`resumehq-mcp`): serve the MCP scorer over stdio."""
+    print(routing_status(), file=sys.stderr)
     mcp.run()
 
 
