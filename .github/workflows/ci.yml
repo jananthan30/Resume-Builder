@@ -36,3 +36,19 @@ jobs:
       - name: Check coverage
         run: pytest tests/ --cov=. --cov-fail-under=50
         continue-on-error: true  # Start with 50% target, increase later
+
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Exercise the installed distribution outside the checkout
+        run: |
+          python -m pip wheel --no-deps . --wheel-dir dist
+          python -m venv "$RUNNER_TEMP/installed"
+          source "$RUNNER_TEMP/installed/bin/activate"
+          python -m pip install dist/*.whl
+          cd "$RUNNER_TEMP"
+          python -I "$GITHUB_WORKSPACE/scripts/check_wheel.py"

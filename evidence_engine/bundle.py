@@ -39,7 +39,11 @@ from __future__ import annotations
 from typing import Any
 
 from evidence_engine.models import (
-    EvidenceSpan, EvidenceStatus, Judgment, ParseQuality, Relationship,
+    EvidenceSpan,
+    EvidenceStatus,
+    Judgment,
+    ParseQuality,
+    Relationship,
     Requirement,
 )
 
@@ -146,7 +150,8 @@ def verify_bundle_provenance(
     from reaching the scorer.
     """
     from evidence_engine.evidence.provenance import (
-        verify_requirement_offsets, verify_span_offsets,
+        verify_requirement_offsets,
+        verify_span_offsets,
     )
 
     requirements, spans, judgments = _rebuild(bundle)
@@ -182,14 +187,17 @@ def replay_bundle(
         deterministic_relationship_floor,
     )
     from evidence_engine.evidence.relationships import (
-        load_relation_map, verify_relationship,
+        load_relation_map,
+        verify_relationship,
     )
     from evidence_engine.models import RequirementMatch
     from evidence_engine.policy import load_policy
     from evidence_engine.scoring.aggregate import calculate_overall_score
     from evidence_engine.scoring.eligibility import apply_hard_constraints
     from evidence_engine.scoring.requirement import (
-        calculate_requirement_score, contributing_evidence, derive_status,
+        calculate_requirement_score,
+        contributing_evidence,
+        derive_status,
     )
 
     if not isinstance(bundle, dict) or bundle.get("bundle_version") != BUNDLE_VERSION:

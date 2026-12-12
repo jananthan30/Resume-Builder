@@ -4,19 +4,26 @@ from __future__ import annotations
 
 from pydantic import BaseModel
 
-from evidence_engine.evidence.prompts import (
-    EVIDENCE_JUDGE_SYSTEM, build_user_prompt,
-)
 from evidence_engine.evidence.contradiction import (
-    detect_contradiction, deterministic_relationship_floor,
+    detect_contradiction,
+    deterministic_relationship_floor,
+)
+from evidence_engine.evidence.prompts import (
+    EVIDENCE_JUDGE_SYSTEM,
+    build_user_prompt,
 )
 from evidence_engine.evidence.provenance import quote_is_grounded
 from evidence_engine.evidence.relationships import (
-    RelationMap, verify_relationship,
+    RelationMap,
+    verify_relationship,
 )
 from evidence_engine.llm import LLMClient, LLMError
 from evidence_engine.models import (
-    EvidenceSpan, EvidenceStatus, Judgment, Relationship, Requirement,
+    EvidenceSpan,
+    EvidenceStatus,
+    Judgment,
+    Relationship,
+    Requirement,
 )
 
 

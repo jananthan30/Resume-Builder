@@ -5,7 +5,10 @@ from __future__ import annotations
 from typing import Optional
 
 from evidence_engine.models import (
-    EvidenceStatus, Judgment, Relationship, Requirement,
+    EvidenceStatus,
+    Judgment,
+    Relationship,
+    Requirement,
 )
 
 _ZERO_RELATIONS = {

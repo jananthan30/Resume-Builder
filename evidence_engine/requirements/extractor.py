@@ -7,7 +7,8 @@ import re
 from evidence_engine.llm import LLMClient, LLMError
 from evidence_engine.models import Importance, Requirement, RequirementType
 from evidence_engine.requirements.prompts import (
-    REQUIREMENT_EXTRACTION_SYSTEM, build_user_prompt,
+    REQUIREMENT_EXTRACTION_SYSTEM,
+    build_user_prompt,
 )
 
 _GATE_TYPES = {

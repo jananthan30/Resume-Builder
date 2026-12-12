@@ -5,8 +5,8 @@ from __future__ import annotations
 import difflib
 
 from evidence_engine.models import EvidenceSpan
-from evidence_engine.retrieval.lexical import LexicalIndex
 from evidence_engine.retrieval.dense import VectorIndex, sbert_available
+from evidence_engine.retrieval.lexical import LexicalIndex
 
 
 def reciprocal_rank_fusion(rankings: list[list[str]], k: int = 60) -> list[str]:

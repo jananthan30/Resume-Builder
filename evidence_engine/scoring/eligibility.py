@@ -3,8 +3,13 @@
 from __future__ import annotations
 
 from evidence_engine.models import (
-    EligibilityResult, EligibilityStatus, EvidenceStatus, GateResult,
-    Relationship, Requirement, RequirementMatch,
+    EligibilityResult,
+    EligibilityStatus,
+    EvidenceStatus,
+    GateResult,
+    Relationship,
+    Requirement,
+    RequirementMatch,
 )
 
 _PASS_STATUSES = {EvidenceStatus.STRONG_EVIDENCE, EvidenceStatus.MODERATE_EVIDENCE}

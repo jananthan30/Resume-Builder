@@ -19,7 +19,11 @@ classifiers = [
 dependencies = [
     "pdfplumber>=0.10.0",
     "python-docx>=1.1.0",
-    "sentence-transformers>=2.2.0",
+    "pydantic>=2",
+    "httpx>=0.25",
+    "python-dotenv>=1",
+    "jsonschema>=4.18",
+    "tomli>=2; python_version < '3.11'",
     "nltk>=3.8.0",
     "textstat>=0.7.0",
     "networkx>=3.0",
@@ -27,6 +31,11 @@ dependencies = [
     "numpy>=1.24.0",
     "fastmcp>=3.0.0",
 ]
+
+[project.optional-dependencies]
+dense = ["sentence-transformers>=3"]
+anthropic = ["anthropic>=0.84"]
+redaction = ["presidio-analyzer>=2.2", "presidio-anonymizer>=2.2"]
 
 [project.urls]
 Homepage = "https://getresumehq.com"
@@ -37,8 +46,26 @@ Changelog = "https://github.com/jananthan30/Resume-Builder/blob/master/CHANGELOG
 resumehq-mcp = "mcp_scorer:main"
 
 [tool.setuptools]
-py-modules = ["ats_scorer", "hr_scorer", "mcp_scorer", "text_extractor", "legacy_rewrite_guard"]
-packages = ["cloud"]
+# Keep the hosted service out even when building from a deployment checkout.
+include-package-data = false
+py-modules = [
+    "ats_scorer", "hr_scorer", "mcp_scorer", "text_extractor", "legacy_rewrite_guard",
+    "cloud.client", "job_discovery", "job_fit_scorer", "llm_scorer", "pii_redactor",
+    "candidate_fit_preflight", "candidate_fit_judge", "docx_generator",
+    "final_receipt_verifier", "resume_integrity_audit", "human_voice_audit",
+    "evidence_audit", "claim_provenance_audit", "multi_agent_team", "native_resume_team",
+    "evidence_match",
+]
+
+[tool.setuptools.packages.find]
+include = ["evidence_engine", "evidence_engine.*", "taxonomy", "data", "schemas", "skills_server"]
+
+[tool.setuptools.package-data]
+evidence_engine = ["config/*.json"]
+data = ["acronyms.json", "action_verbs.json", "ai_tells.json", "company_prestige.json",
+        "keywords_*.json", "onet_skills.json", "skill_taxonomy.json", "university_rankings.json"]
+schemas = ["candidate-fit-*.json", "resume-team-*.json"]
+skills_server = ["*/SKILL.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -10,11 +10,8 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
-from candidate_fit_preflight import (
-    CANDIDATE_FIT_THRESHOLD,
-    assess_candidate_fit as _real_assess_candidate_fit,
-)
-
+from candidate_fit_preflight import CANDIDATE_FIT_THRESHOLD
+from candidate_fit_preflight import assess_candidate_fit as _real_assess_candidate_fit
 from evidence_engine.testing import DeterministicJudge as _DeterministicJudge
 
 

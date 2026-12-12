@@ -25,8 +25,14 @@ from __future__ import annotations
 import re
 
 from evidence_engine.models import (
-    AnswerChoice, EvidenceStatus, GapAnswer, Importance, MatchResult,
-    OpenQuestion, RewriteRecommendation, RewriteType,
+    AnswerChoice,
+    EvidenceStatus,
+    GapAnswer,
+    Importance,
+    MatchResult,
+    OpenQuestion,
+    RewriteRecommendation,
+    RewriteType,
 )
 
 # Interrupting someone is expensive. The engine already knows which gaps carry

@@ -116,7 +116,8 @@ def make_judge_only_scorer(llm) -> Callable[..., float]:
         from evidence_engine.policy import load_policy
         from evidence_engine.retrieval.fusion import retrieve_candidates
         from evidence_engine.scoring.requirement import (
-            calculate_span_evidence_score, combine_independent_evidence,
+            calculate_span_evidence_score,
+            combine_independent_evidence,
         )
 
         policy = load_policy()

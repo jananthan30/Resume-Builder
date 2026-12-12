@@ -39,8 +39,9 @@ def _seniority_of(title: str) -> int | None:
 
 def _similarity(query: str, texts: list[str]) -> float:
     """Max SBERT cosine when available, else max token-Jaccard."""
-    from evidence_engine.retrieval.dense import embed
     import numpy as np
+
+    from evidence_engine.retrieval.dense import embed
 
     q = embed(query) if query else None
     if q is not None:

@@ -29,8 +29,8 @@ from typing import Any, Callable
 
 import resume_integrity_audit
 from candidate_fit_judge import validate_candidate_fit_judge_report
+from candidate_fit_preflight import ANALYSIS_MODE as CANDIDATE_FIT_ANALYSIS_MODE
 from candidate_fit_preflight import (
-    ANALYSIS_MODE as CANDIDATE_FIT_ANALYSIS_MODE,
     CANDIDATE_FIT_POLICY_VERSION,
     CANDIDATE_FIT_SCHEMA_VERSION,
     CANDIDATE_FIT_SCORER_VERSION,

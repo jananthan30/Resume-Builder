@@ -16,9 +16,9 @@ from typing import Any
 
 import human_voice_audit
 import multi_agent_team
-from candidate_fit_preflight import WEB_REWRITE_FIT_FLOOR
 import resume_integrity_audit
 from agent.host_anthropic import BudgetExceeded, HostRefusal
+from candidate_fit_preflight import WEB_REWRITE_FIT_FLOOR
 
 WEB_REWRITE_RESULT_VERSION = "web-rewrite-result/v1"
 WEB_REWRITE_PUBLICATION_VERSION = "web-rewrite-publication/v1"

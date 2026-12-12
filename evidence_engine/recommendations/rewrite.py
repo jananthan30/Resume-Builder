@@ -5,8 +5,13 @@ from __future__ import annotations
 import re
 
 from evidence_engine.models import (
-    EvidenceSpan, EvidenceStatus, Importance, Requirement,
-    RequirementMatch, RewriteRecommendation, RewriteType,
+    EvidenceSpan,
+    EvidenceStatus,
+    Importance,
+    Requirement,
+    RequirementMatch,
+    RewriteRecommendation,
+    RewriteType,
 )
 
 _GAP_STATUSES = {

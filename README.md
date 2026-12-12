@@ -919,3 +919,22 @@ MIT License — see the [LICENSE](LICENSE) file for details.
 ---
 
 **If this project helps you land interviews, give it a star ⭐**
+
+### Verify a wheel locally
+
+Use Python 3.10–3.12. From the checkout in a POSIX shell run
+
+```sh
+python -m pip wheel --no-deps . --wheel-dir dist
+root="$PWD"
+work="$(mktemp -d)"
+python -m venv "$work/env"
+"$work/env/bin/python" -m pip install dist/resumehq-*.whl
+(cd "$work" && env/bin/python -I "$root/scripts/check_wheel.py")
+```
+
+This exercises an offline deterministic evidence match, fixture search, DOCX
+export and MCP import. The judge is a test double. Install optional extras
+`resumehq[dense]`, `resumehq[anthropic]` or `resumehq[redaction]` for
+sentence embeddings, the Anthropic SDK or Presidio. Native team execution
+still needs a source checkout with the role definitions and project config.

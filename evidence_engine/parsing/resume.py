@@ -5,7 +5,10 @@ from __future__ import annotations
 import re
 
 from evidence_engine.models import (
-    EvidenceSpan, Experience, ParseQuality, Resume,
+    EvidenceSpan,
+    Experience,
+    ParseQuality,
+    Resume,
 )
 from evidence_engine.parsing.dates import parse_month
 

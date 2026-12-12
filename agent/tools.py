@@ -43,11 +43,9 @@ from typing import Any, Callable
 
 import agent.skills_loader as skills_loader
 import agent.web_rewrite as web_rewrite
-import ats_scorer
 import candidate_fit_judge
 import candidate_fit_preflight
 import evidence_audit
-import hr_scorer
 import human_voice_audit
 import jd_fetcher
 import llm_scorer

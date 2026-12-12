@@ -352,10 +352,16 @@ def test_terminal_update_failure_never_returns_a_draft(monkeypatch):
     assert result["error"] == "FAILED:PUBLICATION_ATOMICITY"
 
 
+def _stub_database(monkeypatch):
+    # Hosted imports are absent in a stand-alone checkout.
+    monkeypatch.setattr(scorer_server, "cloud_settings", SimpleNamespace(DB_PATH=":memory:"), raising=False)
+    monkeypatch.setattr(scorer_server, "db_get_conn", lambda *_: SimpleNamespace(close=lambda: None), raising=False)
+
+
 def _route_setup(monkeypatch, result):
     monkeypatch.setattr(scorer_server, "CLOUD_AVAILABLE", True)
     monkeypatch.setattr(scorer_server, "_agent_slot", contextlib.nullcontext)
-    monkeypatch.setattr(scorer_server, "db_get_conn", lambda *_: SimpleNamespace(close=lambda: None))
+    _stub_database(monkeypatch)
     monkeypatch.setattr(scorer_server, "_safe_legacy_scores", lambda *_: (71, 72))
     monkeypatch.setattr(scorer_server, "_safe_evidence_summary", lambda *_: None)
     monkeypatch.setattr(scorer_server.agent_tools, "dispatch", lambda *args, **kwargs: result)
@@ -466,7 +472,7 @@ def test_friendly_agent_error_keeps_safety_rejections_non_transient():
 def test_async_tailor_background_omits_internal_pipeline_mode(monkeypatch):
     """The queue-and-poll endpoint continues to use the four-role default."""
     captured = {}
-    monkeypatch.setattr(scorer_server, "db_get_conn", lambda *_: SimpleNamespace(close=lambda: None))
+    _stub_database(monkeypatch)
 
     def dispatch(name, ctx, **kwargs):
         captured.update(kwargs)

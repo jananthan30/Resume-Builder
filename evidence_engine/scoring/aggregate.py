@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 from evidence_engine.models import (
-    EligibilityResult, Importance, ParseQuality, Requirement,
-    RequirementMatch, ScoreBreakdown,
+    EligibilityResult,
+    Importance,
+    ParseQuality,
+    Requirement,
+    RequirementMatch,
+    ScoreBreakdown,
 )
 
 

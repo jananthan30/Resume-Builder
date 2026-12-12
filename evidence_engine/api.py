@@ -13,7 +13,9 @@ rather than a bare percentage. That sentence is defensible; "your ATS score is
 from __future__ import annotations
 
 from evidence_engine.models import (
-    EvidenceStatus, Importance, MatchResult,
+    EvidenceStatus,
+    Importance,
+    MatchResult,
 )
 from evidence_engine.questions import build_questions
 

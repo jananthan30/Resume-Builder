@@ -3,11 +3,18 @@
 from __future__ import annotations
 
 from evidence_engine.models import (
-    ExperienceDurations, Judgment, Relationship, Resume,
+    ExperienceDurations,
+    Judgment,
+    Relationship,
+    Resume,
 )
 from evidence_engine.parsing.dates import (
-    longest_contiguous_months, merge_intervals, month_index,
-    months_within_window, parse_month, total_months,
+    longest_contiguous_months,
+    merge_intervals,
+    month_index,
+    months_within_window,
+    parse_month,
+    total_months,
 )
 
 _STRICT = {

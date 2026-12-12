@@ -17,9 +17,8 @@ import sys
 
 def _verify(result, resume_path: str, jd_text: str) -> list[str]:
     """Re-check every offset and citation in the result against source text."""
-    from text_extractor import extract_text
-
     from evidence_engine.evidence.provenance import verify_match_result
+    from text_extractor import extract_text
     return verify_match_result(result, extract_text(resume_path), jd_text)
 
 

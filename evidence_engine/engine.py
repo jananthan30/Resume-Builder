@@ -7,18 +7,30 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from evidence_engine.audit import (
-    ResultCache, append_record, input_fingerprint, match_id_for,
+    ResultCache,
+    append_record,
+    input_fingerprint,
+    match_id_for,
 )
 from evidence_engine.bias import exclusion_warnings, screen_requirements
 from evidence_engine.evidence.judge import judge_requirement
 from evidence_engine.evidence.relationships import load_relation_map
 from evidence_engine.llm import (
-    _MAX_OUTPUT_TOKENS_EXTRACTOR, AnthropicClient, HOSTED_MODEL, LLMClient,
-    build_client, model_id_for, resolve_model_specs,
+    _MAX_OUTPUT_TOKENS_EXTRACTOR,
+    HOSTED_MODEL,
+    LLMClient,
+    build_client,
+    model_id_for,
+    resolve_model_specs,
 )
 from evidence_engine.models import (
-    EligibilityResult, EligibilityStatus, EvidenceStatus, MatchResult,
-    Relationship, RequirementMatch, ScoreBreakdown,
+    EligibilityResult,
+    EligibilityStatus,
+    EvidenceStatus,
+    MatchResult,
+    Relationship,
+    RequirementMatch,
+    ScoreBreakdown,
 )
 from evidence_engine.parsing.dates import NOW_INDEX
 from evidence_engine.parsing.job import parse_job_metadata
@@ -26,7 +38,8 @@ from evidence_engine.parsing.resume import parse_resume
 from evidence_engine.policy import load_policy
 from evidence_engine.recommendations.rewrite import generate_recommendations
 from evidence_engine.requirements.extractor import (
-    ExtractionError, extract_requirements,
+    ExtractionError,
+    extract_requirements,
 )
 from evidence_engine.retrieval.dense import EMBEDDING_MODEL_ID
 from evidence_engine.retrieval.fusion import retrieve_candidates
@@ -34,8 +47,10 @@ from evidence_engine.scoring.aggregate import calculate_overall_score
 from evidence_engine.scoring.eligibility import apply_hard_constraints
 from evidence_engine.scoring.experience import calculate_durations
 from evidence_engine.scoring.requirement import (
-    calculate_requirement_score, calculate_span_evidence_score,
-    contributing_evidence, derive_status,
+    calculate_requirement_score,
+    calculate_span_evidence_score,
+    contributing_evidence,
+    derive_status,
 )
 from evidence_engine.scoring.role_similarity import calculate_role_similarity
 from text_extractor import extract_text

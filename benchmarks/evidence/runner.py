@@ -21,13 +21,22 @@ from pathlib import Path
 from typing import Callable, Optional
 
 from benchmarks.evidence.baselines import (
-    Corpus, REFERENCE_SYSTEM, build_systems,
+    REFERENCE_SYSTEM,
+    Corpus,
+    build_systems,
 )
 from benchmarks.evidence.dataset import BenchmarkDataset, load_dataset
 from benchmarks.evidence.metrics import (
-    adversarial_inversions, label_precision, macro_f1, ndcg_at_k,
-    pairwise_ranking_accuracy, precision_at_k, precision_recall_f1,
-    recall_at_k, spearman, token_f1,
+    adversarial_inversions,
+    label_precision,
+    macro_f1,
+    ndcg_at_k,
+    pairwise_ranking_accuracy,
+    precision_at_k,
+    precision_recall_f1,
+    recall_at_k,
+    spearman,
+    token_f1,
 )
 
 # Spec §"Success thresholds for the MVP". Engineering targets, not industry
