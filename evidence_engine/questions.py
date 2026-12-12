@@ -26,6 +26,7 @@ import re
 
 from evidence_engine.models import (
     AnswerChoice,
+    EligibilityStatus,
     EvidenceStatus,
     GapAnswer,
     Importance,
@@ -116,7 +117,7 @@ def _phrase(requirement: str) -> str:
 
 def _why(importance: str, is_gate: bool) -> str:
     if is_gate:
-        return ("This is a hard requirement. Your resume does not mention it, "
+        return ("This is a hard requirement. Your resume does not establish it, "
                 "which is not the same as you lacking it — but an employer "
                 "cannot tell the difference.")
     if importance == Importance.MUST_HAVE.value:
@@ -137,12 +138,15 @@ def build_questions(result: MatchResult, limit: int = MAX_QUESTIONS
     weights = _normalized_weights(result)
     matches = {m.requirement_id: m for m in result.matches}
 
+    unverified = {g.requirement_id for g in result.eligibility.gates
+                  if g.status == EligibilityStatus.UNVERIFIED}
     candidates: list[tuple[float, OpenQuestion]] = []
     for req in result.requirements:
         match = matches.get(req.requirement_id)
-        if match is None or match.status not in _ASKABLE_STATUSES:
+        if match is None or (match.status not in _ASKABLE_STATUSES
+                             and req.requirement_id not in unverified):
             continue
-        if req.importance not in _ASKABLE_IMPORTANCE:
+        if not req.hard_gate and req.importance not in _ASKABLE_IMPORTANCE:
             continue
         # A gate carries no fit weight by design, so give it the top rank
         # explicitly rather than letting a zero weight bury it.

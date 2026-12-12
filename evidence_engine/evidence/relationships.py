@@ -33,9 +33,7 @@ _GATED = {
 
 _DASHES = re.compile(r"[‐-―−]")
 _WS = re.compile(r"\s+")
-# Short tokens ("ml", "ind", "crf") must match on word boundaries; a substring
-# test would fire on "html", "index" and "scrf".
-_SHORT_TOKEN_CHARS = 5
+
 
 
 def normalize_concept(text: str) -> str:
@@ -130,11 +128,8 @@ class RelationMap:
             return set()
         found: set[str] = set()
         for concept in self._ordered:
-            if len(concept) <= _SHORT_TOKEN_CHARS and " " not in concept:
-                if re.search(rf"(?<![a-z0-9]){re.escape(concept)}(?![a-z0-9])",
-                             haystack):
-                    found.add(concept)
-            elif concept in haystack:
+            if re.search(rf"(?<![a-z0-9]){re.escape(concept)}(?![a-z0-9])",
+                         haystack):
                 found.add(concept)
         return found
 

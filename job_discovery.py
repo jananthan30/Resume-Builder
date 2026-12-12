@@ -941,7 +941,7 @@ def discover_jobs(
 
         if not desc:
             result_entry["scoring_tier"] = "none"
-            result_entry["job_fit_score"] = 0
+            result_entry["job_fit_score"] = None
             result_entry["ats_score"] = 0
             result_entry["hr_score"] = 0
             result_entry["job_fit_detail"] = {}
@@ -965,7 +965,7 @@ def discover_jobs(
                 "dimensions": fit_result.dimensions.to_dict() if fit_result.dimensions else {},
             }
         except Exception:
-            job_fit_score = 50.0  # neutral fallback
+            job_fit_score = None
             job_fit_detail = {"error": "Job Fit scoring failed"}
 
         # Full ATS scoring
@@ -1004,20 +1004,14 @@ def discover_jobs(
         result_entry["hr_detail"] = hr_detail
         ranked_jobs.append(result_entry)
 
-    # Sort finalists by combined score: Job Fit 40% + ATS 30% + HR 30%
-    # Job Fit weighted highest because it catches knockout disqualifiers
-    for job in ranked_jobs:
-        job["_combined"] = (
-            job.get("job_fit_score", 0) * 0.4
-            + job.get("ats_score", 0) * 0.3
-            + job.get("hr_score", 0) * 0.3
-        )
-    ranked_jobs.sort(key=lambda j: j["_combined"], reverse=True)
-
-    # Re-rank
-    for idx, job in enumerate(ranked_jobs, 1):
-        job["rank"] = idx
-        del job["_combined"]
+    # A full evidence pass can involve multiple provider calls per posting.
+    # Only enable it explicitly. Otherwise preserve the initial search order.
+    if os.getenv("RESUMEHQ_DISCOVERY_EVIDENCE") == "1":
+        from evidence_engine.scoring.shortlist import rank_shortlist
+        ranked_jobs = rank_shortlist(ranked_jobs, resume_text)
+    else:
+        for job in ranked_jobs:
+            job["assessment"] = {"status": "unavailable"}
 
     # Build attribution
     sources = set(j["source"] for j in ranked_jobs)

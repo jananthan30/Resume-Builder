@@ -3024,6 +3024,8 @@ def discovery_key(req: JobDiscoverRequest, auth, *, sources="jsearch-v2,adzuna-v
         "sources": sources,
         "hosted": hosted(),
         "policy": CANDIDATE_FIT_POLICY_VERSION,
+        "ranking": "shortlist-v1",
+        "assess": os.getenv("RESUMEHQ_DISCOVERY_EVIDENCE") == "1",
     }
     return "discovery:" + hashlib.sha256(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
@@ -3058,7 +3060,8 @@ def discover_jobs_endpoint(req: JobDiscoverRequest, api_key=Depends(verify_api_k
             remote_only=req.remote_only,
             max_results=req.max_results,
         )
-        if cache_key:
+        # Keep resume excerpts out of the discovery response cache.
+        if cache_key and os.getenv("RESUMEHQ_DISCOVERY_EVIDENCE") != "1":
             _set_cached(cache_key, result)
         return JSONResponse(content=result)
     except Exception as e:

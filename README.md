@@ -196,10 +196,24 @@ The `/find-jobs` command and `discover_jobs` MCP tool search live job boards and
 
 **How it works:**
 1. Searches Adzuna (16 countries, salary data) + Remotive (remote jobs) + JSearch (aggregated boards incl. niche career centers; optional RapidAPI key)
-2. Pre-filters top 20 results by title relevance
-3. Lightweight scores all 20 candidates (keyword + phrase + BM25 — fast)
-4. Full ATS + HR scores top 10 finalists
-5. Returns ranked list with scores, salary range, and apply links
+2. Pre-filters up to 30 results by title relevance
+3. Uses keyword and phrase matching to select finalists
+4. Reports legacy job fit, ATS and HR values as diagnostics
+5. Returns the shortlist with salary ranges and posting links
+
+In hosted mode, set `RESUMEHQ_DISCOVERY_EVIDENCE=1` to assess each finalist
+with the configured evidence models. This can send your resume and each job
+description to those providers and incur multiple calls per job. Start with
+a small result count. Without the flag, the shortlist retains search order
+and reports the assessment as unavailable.
+
+To evaluate descriptions you already have, call
+`evidence_engine.scoring.shortlist.rank_shortlist(jobs, resume_text)` with
+a list of dictionaries containing `description` and optional ISO `posted_date`.
+Results group documented matches, questions, conflicts and unavailable
+assessments, then sort by required coverage, preferred qualifications and
+freshness. The assessment concerns only the supplied text. It cannot verify a
+credential or authorize an application.
 
 **Sample output:**
 

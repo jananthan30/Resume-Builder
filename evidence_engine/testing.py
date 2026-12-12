@@ -87,7 +87,7 @@ _WEAK_OVERLAP = 0.25
 
 
 def _content_words(text: str) -> set[str]:
-    return {w for w in _WORD_RE.findall(text.lower())
+    return {w for w in _WORD_RE.findall(text.lower().rstrip("."))
             if w not in _STOPWORDS and len(w) > 2}
 
 
@@ -123,7 +123,7 @@ def _importance(text: str, rtype: str) -> tuple[str, bool]:
 
 def _is_repetitive(text: str) -> bool:
     """Low variety means keyword stuffing rather than a claim about work."""
-    tokens = _WORD_RE.findall(text.lower())
+    tokens = _WORD_RE.findall(text.lower().rstrip("."))
     if len(tokens) < 8:
         return False
     if len(set(tokens)) / len(tokens) < 0.65:
@@ -223,7 +223,7 @@ class DeterministicJudge:
             span_id = line[1:line.index("]")]
             text = line[line.index("]") + 1:].strip()
             judgments.append({
-                "requirement_id": "R1",
+                "requirement_id": header.partition(":")[0].removeprefix("REQUIREMENT ").strip(),
                 "evidence_span_id": span_id,
                 "confidence": 0.9,
                 **self._classify(text, requirement_words, rtype, self.mode),

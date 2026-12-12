@@ -29,6 +29,14 @@ _CREDENTIAL_TYPES = {
     RequirementType.DEGREE,
 }
 
+_INCOMPLETE_RE = re.compile(
+    r"\b(?:pending|in progress|pursuing|expected|anticipated|enrolled in"
+    r"|candidate for|studying for|applying for|applied for|eligible for"
+    r"|will obtain|working toward[s]?|planning to|incomplete|not yet)\b", re.I)
+_LICENSE_RE = re.compile(r"\blicen[cs](?:e[ds]?|ure|ing)\b", re.I)
+_CURRENT_RE = re.compile(r"\b(?:current|active|valid|unrestricted)\b", re.I)
+
+
 # The credential is stated as not currently held.
 _INVALIDATED_RE = re.compile(
     r"\b(?:expired|lapsed|revoked|suspended|rescinded|surrendered"
@@ -81,10 +89,20 @@ def deterministic_relationship_floor(
     text = span_text or ""
     requirement_type = getattr(requirement, "type", None)
 
+    if requirement_type == RequirementType.LICENSE and not _LICENSE_RE.search(text):
+        return Relationship.NONE, "The citation does not state a license."
     if requirement_type in _CREDENTIAL_TYPES and _INVALIDATED_RE.search(text):
         return (Relationship.CONTRADICTORY,
                 "the cited text states the credential is not current, which "
                 "cannot evidence holding it")
+
+    if requirement_type in _CREDENTIAL_TYPES and _INCOMPLETE_RE.search(text):
+        return Relationship.NONE, "A planned credential does not establish completion."
+    if requirement_type == RequirementType.LICENSE:
+        required = getattr(requirement, "normalized_text", "")
+        if (_CURRENT_RE.search(required) and not _CURRENT_RE.search(text)) or re.search(
+                r"\b(?:no|without|not|unlicensed|unlicenced)\b", text, re.I):
+            return Relationship.NONE, "Confirm current licensure separately."
 
     if _NEGATED_OWNERSHIP_RE.search(text):
         return (Relationship.NONE,

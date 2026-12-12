@@ -30,11 +30,17 @@ def _jaccard(a: set[str], b: set[str]) -> float:
 
 
 def _seniority_of(title: str) -> int | None:
-    t = title.lower()
-    for key, level in _SENIORITY:
-        if key in t:
-            return level
-    return None
+    # Modifiers take precedence over the occupation. "Internal" and
+    # "international" do not identify an internship.
+    t = " ".join(_TOKEN_RE.findall(title.lower()))
+    if re.search(r"\b(?:internship|intern|trainee)\b", t):
+        return 1
+    if re.search(r"\b(?:junior|jr|entry level)\b", t):
+        return 2
+    if re.search(r"\b(?:associate|assistant) director\b", t):
+        return 6
+    return max((level for key, level in _SENIORITY
+                if re.search(rf"\b{key}\b", t)), default=None)
 
 
 def _similarity(query: str, texts: list[str]) -> float:
@@ -90,8 +96,8 @@ def calculate_role_similarity(
 
     senior_jd = bool(jd_level and jd_level >= 4)
     has_leadership = any(
-        term in " ".join(sum(spans_by_exp.values(), [])).lower()
-        for term in _LEADERSHIP)
+        _tokens(text).intersection(_LEADERSHIP)
+        for texts in spans_by_exp.values() for text in texts)
     scope = 1.0 if (senior_jd and has_leadership) else 0.5
 
     return round(

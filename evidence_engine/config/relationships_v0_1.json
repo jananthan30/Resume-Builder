@@ -1,5 +1,5 @@
 {
-  "version": "relationships-v0.2.0",
+  "version": "relationships-v0.3.0",
   "notes": [
     "Curated concept relations. The engine treats this file as authoritative",
     "for EQUIVALENT_SYNONYM, ABBREVIATION_EQUIVALENT and CHILD_SUPPORTS_PARENT;",
@@ -57,6 +57,10 @@
     {"from": "oncology", "to": "therapeutic area", "relation": "child_of"},
     {"from": "immunology", "to": "therapeutic area", "relation": "child_of"},
 
+    {"from": "power bi", "to": "tableau", "relation": "adjacent"},
+    {"from": "postgresql", "to": "mysql", "relation": "adjacent"},
+    {"from": "aws", "to": "azure", "relation": "adjacent"},
+    {"from": "trial monitoring", "to": "trial oversight", "relation": "adjacent"},
     {"from": "pytorch", "to": "tensorflow", "relation": "adjacent"},
     {"from": "oncology", "to": "immunology", "relation": "adjacent"},
     {"from": "medidata rave", "to": "oracle inform", "relation": "adjacent"},

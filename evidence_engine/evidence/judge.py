@@ -81,6 +81,8 @@ def judge_requirement(
             rj = _RawJudgment(**item)
         except Exception:
             continue  # malformed judgment → drop
+        if rj.requirement_id != requirement.requirement_id:
+            continue
         span = spans_by_id.get(rj.evidence_span_id)
         if span is None:
             continue  # cites unknown span → drop
@@ -113,7 +115,7 @@ def judge_requirement(
             status=status,
             specificity=rj.specificity, scope=rj.scope, context=rj.context,
             temporal_relevance=rj.temporal_relevance,
-            confidence=rj.confidence, reason=rj.reason,
+            confidence=rj.confidence, reason=note or rj.reason,
             suggested_strength=rj.suggested_strength,
             enforcement_note=note,
         ))
