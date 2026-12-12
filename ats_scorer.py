@@ -897,7 +897,8 @@ def calculate_readability(text: str, domain: str = None) -> Tuple[float, str, Di
     """
     use_dale_chall = domain in _DALE_CHALL_DOMAINS if domain else False
 
-    if not TEXTSTAT_AVAILABLE:
+    # textstat downloads cmudict on demand. The built-in estimate needs no network.
+    if not TEXTSTAT_AVAILABLE or not hosted():
         # Fallback: simple readability estimation
         words = text.split()
         sentences = text.count('.') + text.count('!') + text.count('?')
@@ -2769,7 +2770,7 @@ def calculate_ats_score(resume_text, jd_text, file_path: str = None):
         'nlp_features': {
             'nltk_available': NLTK_AVAILABLE,
             'sbert_available': SBERT_AVAILABLE,
-            'textstat_available': TEXTSTAT_AVAILABLE,
+            'textstat_available': TEXTSTAT_AVAILABLE and hosted(),
             'networkx_available': NETWORKX_AVAILABLE,
             'acronyms_loaded': len(ACRONYMS),
             'taxonomy_terms': len(SYNONYM_MAP),

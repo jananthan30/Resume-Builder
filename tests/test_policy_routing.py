@@ -145,3 +145,40 @@ def test_archival_validation_is_not_authorization():
     report["policy_version"] = "candidate-fit-policy-v3"
     assert validate_archived_fit_v3(report, **ctx)
     assert validate_candidate_fit_report(report, **ctx) == (False, False)
+
+
+def test_offline_legacy_scoring(monkeypatch):
+    import ats_scorer
+    import hr_scorer
+    from job_fit_scorer import calculate_job_fit
+
+    calls = Mock(side_effect=OSError)
+    monkeypatch.setattr(socket.socket, "connect", calls)
+    monkeypatch.setattr(socket, "getaddrinfo", calls)
+    monkeypatch.setenv("RESUMEHQ_MODE", "local-only")
+    monkeypatch.setattr(ats_scorer, "SBERT_AVAILABLE", False)
+    resume = """Sample Applicant
+SUMMARY
+Software engineer building Python services.
+EXPERIENCE
+Software Engineer | Example Lab | January 2020 - Present
+- Built Python services and SQL pipelines for reporting.
+- Automated release checks for a team of five engineers.
+EDUCATION
+BS Computer Science | Example University | 2019
+SKILLS
+Python, SQL, Git, Linux"""
+    jd = """Software Engineer
+Responsibilities
+- Build Python services and SQL data pipelines.
+Requirements
+- 3 years of software engineering experience required.
+- Proficiency in Python and SQL required.
+- Bachelor degree in computer science or equivalent experience."""
+    ats = ats_scorer.calculate_ats_score(resume, jd)
+    hr = hr_scorer.calculate_hr_score_from_text(resume, jd)
+    fit_result = calculate_job_fit(resume, jd, semantic_enabled=False, use_profile_cache=False)
+    assert 0 < ats["total_score"] <= 100
+    assert 0 < hr.overall_score <= 100
+    assert 0 < fit_result.overall_score <= 100
+    calls.assert_not_called()
