@@ -89,3 +89,17 @@ def test_scope_is_not_implied_by_topic(monkeypatch, description, expected):
     [row] = rank_shortlist([{"description": description}], resume,
                            llm=DeterministicJudge(), use_dense=False)
     assert row["assessment"]["status"] == expected
+
+
+@pytest.mark.parametrize("claim,status", [
+    ("Managed Power BI.", "eligible"),
+    ("Managed power systems.", "clarify"),
+    ("Built Tableau reports.", "clarify"),
+])
+def test_offline_judge_preserves_short_acronym_in_tool_name(claim, status):
+    resume = ("EXPERIENCE\nAnalyst | Example | Jan 2018 - Dec 2025\n"
+              f"- {claim}\n- Managed database views.\n")
+    result = rank_shortlist(
+        [{"id": "a", "description": "Power BI required.\nDatabase views required."}],
+        resume, llm=DeterministicJudge(), use_dense=False)
+    assert result[0]["assessment"]["status"] == status

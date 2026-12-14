@@ -87,8 +87,13 @@ _WEAK_OVERLAP = 0.25
 
 
 def _content_words(text: str) -> set[str]:
-    return {w for w in _WORD_RE.findall(text.lower().rstrip("."))
-            if w not in _STOPWORDS and len(w) > 2}
+    # Keep the full product name as a second signal. "Power" alone is
+    # ambiguous and the usual word length filter drops the acronym.
+    words = {w for w in _WORD_RE.findall(text.lower().rstrip("."))
+             if w not in _STOPWORDS and len(w) > 2}
+    if re.search(r"\bpower\s+bi\b", text, re.I):
+        words.add("power bi")
+    return words
 
 
 def _requirement_type(text: str) -> str:
@@ -160,7 +165,7 @@ class DeterministicJudge:
         # Named honestly so offline results are never filed in the audit trail
         # or the result cache under a hosted model's identity. The mode is part
         # of it because the two modes grade differently.
-        self.model_id = f"deterministic-judge-{mode}-v1"
+        self.model_id = f"deterministic-judge-{mode}-v2"
 
     # -- LLMClient protocol --------------------------------------------
     def complete_json(self, system: str, user: str) -> dict:
