@@ -1,6 +1,8 @@
 """Rank an existing shortlist against the same untailored resume."""
 from __future__ import annotations
 
+import re
+
 from evidence_engine.engine import match_texts
 from evidence_engine.evidence.provenance import verify_match_result
 from evidence_engine.models import (
@@ -10,10 +12,34 @@ from evidence_engine.models import (
     ParseQuality,
     Relationship,
 )
+from evidence_engine.parsing.resume import parse_resume
+from evidence_engine.policy import load_policy
+from evidence_engine.scoring.experience import calculate_durations
 
 _ORDER = ("eligible", "clarify", "mismatch", "unavailable")
 _DIRECT = {Relationship.EXACT_EXPLICIT, Relationship.EQUIVALENT_SYNONYM,
            Relationship.ABBREVIATION_EQUIVALENT, Relationship.CHILD_SUPPORTS_PARENT}
+
+
+def _supports_scope(req, match, result, resume, spans):
+    """Do not promote a partial duration or assisted work to full coverage."""
+    citations = set(match.evidence_span_ids)
+    direct = [j for j in result.judgments if j.requirement_id == req.requirement_id
+              and j.evidence_span_id in citations and j.relationship in _DIRECT]
+    if re.search(r"\bindependent(?:ly)?\b", req.source_text, re.I):
+        direct = [j for j in direct if re.search(
+            r"\b(?:independent(?:ly)?|autonomously|solely responsible)\b",
+            spans[j.evidence_span_id].text, re.I)]
+        if not direct:
+            return False
+    if req.minimum_years:
+        # Union dated roles for this requirement only. Unrelated work and
+        # overlapping positions must not inflate the duration.
+        years = calculate_durations(parse_resume(resume), direct, spans, load_policy(),
+                                    result.evaluated_month_index).strict_relevant_years
+        if years < req.minimum_years:
+            return False
+    return True
 
 
 def _assessment(result, resume, description):
@@ -21,7 +47,7 @@ def _assessment(result, resume, description):
             result, resume, description):
         return {"status": "unavailable"}
     matches = {m.requirement_id: m for m in result.matches}
-    spans = {s.evidence_span_id: s.text for s in result.evidence_spans}
+    spans = {s.evidence_span_id: s for s in result.evidence_spans}
     gates = {g.requirement_id: g.status for g in result.eligibility.gates}
     supported, gaps, conflicts = [], [], []
     required = [r for r in result.requirements
@@ -38,6 +64,7 @@ def _assessment(result, resume, description):
             conflicts.append(req)
         elif (m.status in (EvidenceStatus.STRONG_EVIDENCE, EvidenceStatus.MODERATE_EVIDENCE)
               and m.relationship in _DIRECT and m.evidence_span_ids
+              and _supports_scope(req, m, result, resume, spans)
               and (not req.hard_gate or gates.get(req.requirement_id) == EligibilityStatus.PASS)):
             supported.append(m)
         else:
@@ -57,7 +84,7 @@ def _assessment(result, resume, description):
     }
     if supported:
         best = max(supported, key=lambda m: m.score or 0)
-        summary["excerpt"] = spans[best.evidence_span_ids[0]]
+        summary["excerpt"] = spans[best.evidence_span_ids[0]].text
     if conflicts or gaps:
         gap = min(conflicts or gaps, key=lambda r: (
             not r.hard_gate, matches[r.requirement_id].score or 0))

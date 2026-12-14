@@ -71,3 +71,21 @@ def test_timeout_is_not_a_neutral_score(monkeypatch):
     monkeypatch.setattr("evidence_engine.scoring.shortlist.match_texts", timeout)
     rows = rank_shortlist([{"description": "Trial oversight required."}], RESUME)
     assert rows[0]["assessment"] == {"status": "unavailable"}
+
+
+@pytest.mark.parametrize("description, expected", [
+    ("Independent financial reporting required.", "clarify"),
+    ("Independent cost analysis required.", "eligible"),
+    ("Minimum of 4 years of financial reporting required.", "clarify"),
+    ("Minimum of 1 year of financial reporting required.", "eligible"),
+])
+def test_scope_is_not_implied_by_topic(monkeypatch, description, expected):
+    monkeypatch.setattr("evidence_engine.scoring.role_similarity._similarity", lambda *_: 0)
+    resume = ("EXPERIENCE\nAnalyst | Sample | Jan 2021 - Dec 2023\n"
+              "- Assisted with financial reporting.\n"
+              "- Independently conducted cost analysis.\n"
+              "Associate | Example | Jan 2010 - Dec 2019\n"
+              "- Prepared travel itineraries.\nEDUCATION\nBA")
+    [row] = rank_shortlist([{"description": description}], resume,
+                           llm=DeterministicJudge(), use_dense=False)
+    assert row["assessment"]["status"] == expected
