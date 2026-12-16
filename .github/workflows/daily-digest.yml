@@ -20,12 +20,19 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Trigger digest run
+        env:
+          API_ORIGIN: ${{ secrets.SCORER_API_ORIGIN }}
+          ADMIN_SECRET: ${{ secrets.SCORER_ADMIN_SECRET }}
         run: |
           set -euo pipefail
-          response=$(curl -sS -m 1500 -w "\n%{http_code}" \
-            -X POST "https://resume-scorer.fly.dev/admin/send-digests" \
-            -H "X-Admin-Secret: ${{ secrets.SCORER_ADMIN_SECRET }}")
-          body=$(echo "$response" | sed '$d')
-          code=$(echo "$response" | tail -n1)
-          echo "HTTP $code: $body"
+          # Only send credentials to the configured HTTPS origin. Never follow redirects.
+          if [[ ! "$API_ORIGIN" =~ ^https://[a-zA-Z0-9.-]+$ || -z "$ADMIN_SECRET" ]]; then
+            echo "::error::Missing or invalid digest configuration"
+            exit 1
+          fi
+          code=$(curl --silent --show-error --max-time 1500 --proto '=https' \
+            --output /dev/null --write-out '%{http_code}' \
+            --request POST "$API_ORIGIN/admin/send-digests" \
+            --header "X-Admin-Secret: $ADMIN_SECRET")
+          echo "Digest returned HTTP $code"
           test "$code" = "200"
